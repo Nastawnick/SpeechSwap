@@ -1,39 +1,28 @@
-# === СЕКРЕТЫ И КОНФИГУРАЦИЯ ===
-# Файлы с локальными настройками и переменными окружения
 .env
 .env.local
 .venv
 venv/
 .envrc
 
-# === Django (основное) ===
-# Скомпилированные файлы Python (не нужны в Git, т.к. генерируются автоматически)[citation:3]
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 
-# Локальная база данных SQLite (если вы её используете)
 SpeechSwap/db.sqlite3
 
-# Папки с собранной статикой и медиафайлами (они генерируются на сервере отдельно)
 /staticfiles/
 /static_root/
 /media/
 
-# Логи
 *.log
 
-# === РЕДАКТОРЫ КОДА ===
-# VSCode
 .vscode/
 *.code-workspace
 
-# PyCharm
 .idea/
 *.iml
 
-# Vim
 *.swp
 *.swo
 *~
