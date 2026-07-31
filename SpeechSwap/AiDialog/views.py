@@ -1,4 +1,6 @@
-from django.http import HttpResponse
+import json
+
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 
 def home(request):
@@ -8,3 +10,11 @@ def home(request):
 
 def chat(request):
     return render(request, 'AiDialog/chat.html')
+
+def message(request):
+    data = json.loads(request.body)
+    message = data.get('message')
+    print(f'data: {message}')
+    return JsonResponse({
+        'success':'УСПЕХ'
+    })

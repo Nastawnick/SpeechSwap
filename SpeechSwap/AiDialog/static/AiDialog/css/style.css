@@ -33,11 +33,13 @@ body{
 
 .chat{
     display:flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
     height: 80%;
     background: green;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 20px;
 }
 
 .input{
@@ -48,6 +50,25 @@ body{
     height: 10%;
     margin-top: 20px;
    /* background: blue;*/
+}
+
+.message{
+    display: flex;
+    padding: 10px;
+}
+
+.bot-1{
+    justify-content: flex-start;
+}
+
+.bot-2{
+    justify-content: flex-end;
+}
+
+.text{
+    padding:15px 30px 15px 20px;
+    background: red;
+    border-radius: 20px
 }
 
 #chat-input{
