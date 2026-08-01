@@ -2,6 +2,7 @@ import json
 
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
+from .services import LLMChat
 
 def home(request):
     return HttpResponse("""
@@ -12,9 +13,14 @@ def chat(request):
     return render(request, 'AiDialog/chat.html')
 
 def message(request):
+    llm_chat = LLMChat()
+
     data = json.loads(request.body)
-    message = data.get('message')
-    print(f'data: {message}')
+    message_from_client = data.get('message')
+    print(f'data: {message_from_client}')
+
+    llm_answer = llm_chat.get_response(message=message_from_client)
+    print(f'Ответ от ИИ: {llm_answer}')
     return JsonResponse({
-        'success':'УСПЕХ'
+        'response':llm_answer
     })

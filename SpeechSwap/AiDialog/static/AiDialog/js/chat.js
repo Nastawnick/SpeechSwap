@@ -32,7 +32,7 @@ function addMessage(text, sender){
 }
 
 inputField = document.getElementById('chat-input');
-button = document.getElementById('enter');
+button = document.getElementById('enter-btn');
 
 function handleInput(){
     inputField = document.getElementById('chat-input');
@@ -40,28 +40,30 @@ function handleInput(){
     if (inputField.value.trim()!==''){
         addMessage(text,'bot-2');
         inputField.value = '';
-    }
 
-    fetch('/dialog/message',{
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCookie('csrftoken')
-        },
-        body: JSON.stringify(
-            {message: text}
-        )
-    })
-    .then(response => {
-        const data = response.json()
-        console.log(data)
-        return data;
-    })
-    .then(data => {
-        console.log(data)
-        addMessage(data['success'], 'bot-1')
-    })
-    inputField.focus()
+        fetch('/dialog/message',{
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(
+                {message: text}
+            )
+        })
+        .then(response => {
+            const data = response.json()
+            return data;
+        })
+        .then(data => {
+            console.log(data)
+            addMessage(data['response']['answer_on_russian'], 'bot-1')
+        })
+        inputField.focus()
+    }
+    else{
+        console.log('Пустой ввод')
+    }
 }
 
 button.addEventListener('click', function(event){
@@ -76,8 +78,8 @@ inputField.addEventListener('keydown', function(event){
 
 })
 
-for (let i = 0; i<30; i++){
-    const sender = 'bot-' + (i%2+1)
-    const string = 'Hi, I am ' + sender
-    addMessage(string, sender);
-}
+//for (let i = 0; i<30; i++){
+//    const sender = 'bot-' + (i%2+1)
+//    const string = 'Hi, I am ' + sender
+//    addMessage(string, sender);
+//}
