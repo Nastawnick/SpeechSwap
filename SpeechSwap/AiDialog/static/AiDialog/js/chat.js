@@ -46,6 +46,13 @@ class Message{
         return this
     }
 
+    serverResponse(response){
+        for (let key in response){
+            this.createDetailsBlock(key, response[key])
+        }
+        return this
+    }
+
     render(){
         this.container.appendChild(this.msg_block)
         this.chat.appendChild(this.container)
@@ -78,12 +85,9 @@ function handleInput(){
             return data;
         })
         .then(data => {
-//            console.log(data)
             const message = new Message()
-            server_response(message, data['response'])
-
-            message.setClass('bot-1').setText(data['response']['answer_on_russian']).createDetailsBlock('Это перевод:', data['response']['answer_on_english']).render()
-//            addMessage(data['response']['answer_on_russian'],data['response']['answer_on_english'], 'bot-1')
+            const text = data['response']['answer_on_russian']
+            message.setClass('bot-1').setText(text).serverResponse(data['response']).render()
         })
         inputField.focus()
     }
@@ -103,19 +107,3 @@ inputField.addEventListener('keydown', function(event){
     }
 
 })
-
-function server_response(message, response){
-//    console.log('response')
-//    console.log(response)
-    for (let key in response){
-//        console.log(`key: ${key}`);
-//        console.log(response[key])
-        message.createDetailsBlock(key, response[key])
-    }
-
-}
-//for (let i = 0; i<30; i++){
-//    const sender = 'bot-' + (i%2+1)
-//    const string = 'Hi, I am ' + sender
-//    addMessage(string, sender);
-//}
