@@ -47,10 +47,39 @@ class Message{
     }
 
     serverResponse(response){
-        for (let key in response){
-            this.createDetailsBlock(key, response[key])
+        const headers = {
+        'question_on_russian':'Перевод на русский',
+        'answer_on_russian':'Вариант ответа',
+        'answer_on_english':'Вариант ответа (на английском)',
         }
+        for (let key in response){
+            if (headers.hasOwnProperty(key)){
+                this.createDetailsBlock(headers[key], response[key])
+            }
+        }
+        console.log('response')
+        console.log(response)
+        this.isCorrect(response)
+        this.feedback(response)
         return this
+    }
+
+    feedback(response){
+        this.createDetailsBlock('Обратная связь', `${response['feedback']}\n${response['explanation']}`)
+    }
+
+    isCorrect(response){
+        const user_msg_block = document.querySelector('.bot-2:last-of-type')
+        const user_msg = user_msg_block.querySelector('.msg-block')
+
+        if (response.is_correct === true){
+            console.log('TRUE')
+            user_msg.style.background-color = '#14730d'
+        }
+        else{
+            console.log('FALSE')
+            user_msg.style.background-color = '#c72d1b'
+        }
     }
 
     render(){
@@ -86,7 +115,7 @@ function handleInput(){
         })
         .then(data => {
             const message = new Message()
-            const text = data['response']['answer_on_russian']
+            const text = data['response']['question_on_english']
             message.setClass('bot-1').setText(text).serverResponse(data['response']).render()
         })
         inputField.focus()
