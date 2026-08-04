@@ -48,7 +48,7 @@ class LLMChat:
         if len(self.messages) > 10:
             # print(f'ИСТОРИЯ СООБЩЕНИЙ после изменений: {self.messages}')
             self.messages = self.messages[-10:]
-        print(f'ИСТОРИЯ СООБЩЕНИЙ: {self.messages}\n')
+        # print(f'ИСТОРИЯ СООБЩЕНИЙ: {self.messages}\n')
 
 def extract_json(text):
     start = text.find('{')

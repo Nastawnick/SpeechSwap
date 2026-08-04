@@ -46,6 +46,13 @@ class Message{
         return this
     }
 
+    setServerMessage(msg_text, response){
+        this.msg_block.replaceChildren()
+        this.setText(msg_text)
+        this.serverResponse(response)
+        return this
+    }
+
     serverResponse(response){
         const headers = {
         'question_on_russian':'Перевод на русский',
@@ -74,12 +81,30 @@ class Message{
 
         if (response.is_correct === true){
             console.log('TRUE')
-            user_msg.style.background-color = '#14730d'
+            user_msg.style.backgroundColor = '#14730d'
         }
         else{
             console.log('FALSE')
-            user_msg.style.background-color = '#c72d1b'
+            user_msg.style.backgroundColor = '#c72d1b'
         }
+    }
+
+    renderWaiting(){
+        const dots = document.createElement('div')
+        dots.className = 'dots'
+
+        for (let i = 0; i < 3; i++){
+            const dot = document.createElement('span')
+            dot.className = 'dot'
+            dots.appendChild(dot)
+        }
+        this.msg_block.replaceChildren(dots)
+        return this
+    }
+
+    replaceWaiting(){
+        this.msg_block.replaceChildren(dots)
+        return this
     }
 
     render(){
@@ -91,14 +116,30 @@ class Message{
 inputField = document.getElementById('chat-input');
 button = document.getElementById('enter-btn');
 
+//function renderWaiting(container){
+//    const dots = document.createElement('div')
+//    dots.className = 'dots'
+//
+//    for (let i = 0; i < 3; i++){
+//        const dot = document.createElement('span')
+//        dot.className = 'dot'
+//        dots.appendChild(dot)
+//    }
+//    container.appendChild(dots)
+//}
+
 function handleInput(){
     inputField = document.getElementById('chat-input');
     const text = inputField.value;
+    console.log('text:', text)
     if (inputField.value.trim()!==''){
         const message = new Message()
         message.setClass('bot-2').setText(text).render()
         inputField.value = '';
 
+        const server_message = new Message()
+
+        server_message.setClass('bot-1').renderWaiting().render()
         fetch('/dialog/message',{
             method: 'POST',
             headers: {
@@ -114,9 +155,9 @@ function handleInput(){
             return data;
         })
         .then(data => {
-            const message = new Message()
             const text = data['response']['question_on_english']
-            message.setClass('bot-1').setText(text).serverResponse(data['response']).render()
+//            server_message.setText(text).serverResponse(data['response']).render()
+            server_message.setServerMessage(text,data['response']).render()
         })
         inputField.focus()
     }
