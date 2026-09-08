@@ -30,7 +30,13 @@ SECRET_KEY = 'django-insecure-ggxhwpxd69570#758e9p^xd6gm*jvl#**7afobv)$ij$8^6d59
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    'myspeechswap.plaintunnel.com',
+    '.plaintunnel.com',
+    '.cloudpub.ru'
+]
 
 
 # Application definition
@@ -122,4 +128,23 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
+SESSION_COOKIE_DOMAIN = '.cloudpub.ru'       
+SESSION_COOKIE_SECURE = False                
+SESSION_COOKIE_HTTPONLY = False              
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_SAVE_EVERY_REQUEST = True            
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://myspeechswap.plaintunnel.com',
+    'https://*.plaintunnel.com',
+    'https://*.cloudpub.ru',
+    'http://*.cloudpub.ru', 
+    'https://plausibly-cogent-bullfrog.cloudpub.ru',
+]
+
+CSRF_COOKIE_DOMAIN = '.cloudpub.ru'          
+CSRF_COOKIE_SECURE = True                   
+CSRF_COOKIE_HTTPONLY = False                 
+CSRF_COOKIE_SAMESITE = 'Lax'

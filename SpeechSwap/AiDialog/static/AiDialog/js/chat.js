@@ -13,6 +13,9 @@ function getCookie(name) {
     return cookieValue;
 }
 
+// const csrfToken = getCookie('csrftoken');
+// console.log('CSRF Token:', csrfToken);
+
 class Message{
     constructor(){
         this.chat = document.getElementById('chat')
@@ -29,7 +32,7 @@ class Message{
 
     setText(msg_text){
         this.text.className = `text`
-        this.text.textContent = msg_text
+        this.text.innerHTML = msg_text
         this.msg_block.prepend(this.text)
         return this
     }
@@ -53,6 +56,18 @@ class Message{
         return this
     }
 
+    //Этот метод изменить - дублирует setServerMessage
+    setServerError(msg_error){
+        this.msg_block.replaceChildren()
+        this.setText(msg_error)
+    }
+
+    setUserMessage(response){
+    //Добавить асинхронное ожидание ответа от сервера, после чего добавлять к вводу пользователя
+        this.serverResponseForUser(response)
+        return this
+    }
+
     serverResponse(response){
         const headers = {
         'question_on_russian':'Перевод на русский',
@@ -67,7 +82,21 @@ class Message{
         console.log('response')
         console.log(response)
         this.isCorrect(response)
-        this.feedback(response)
+        return this
+    }
+
+    serverResponseForUser(response){
+        const headers = {
+        'explanation':'Пояснение',
+        }
+        for (let key in response){
+            if (headers.hasOwnProperty(key)){
+                this.createDetailsBlock(headers[key], response[key])
+            }
+        }
+        console.log('response')
+        console.log(response)
+        this.isCorrect(response)
         return this
     }
 
@@ -76,16 +105,26 @@ class Message{
     }
 
     isCorrect(response){
-        const user_msg_block = document.querySelector('.bot-2:last-of-type')
-        const user_msg = user_msg_block.querySelector('.msg-block')
+        console.log('response start')
+        const user_msg_blocks = document.querySelectorAll('.bot-2');
+        const user_msg_block = user_msg_blocks[user_msg_blocks.length - 1];
+        console.log('user_msg_block', user_msg_block);
+        const user_msg = user_msg_block.querySelector('.msg-block');
+        console.log('user_msg', user_msg);
 
-        if (response.is_correct === true){
+
+        if (user_msg_blocks.length != 1){
+        console.log('user_msg_blocks.length: ',user_msg_blocks.length)
+            if (response.is_correct === true){
             console.log('TRUE')
-            user_msg.style.backgroundColor = '#14730d'
+            // user_msg.style.backgroundColor = '#14730d'
+            user_msg.classList.add('success')
         }
-        else{
-            console.log('FALSE')
-            user_msg.style.backgroundColor = '#c72d1b'
+            else{
+                console.log('FALSE')
+                // user_msg.style.backgroundColor = '#c72d1b'
+                user_msg.classList.add('error')
+            }
         }
     }
 
@@ -114,7 +153,6 @@ class Message{
 }
 
 inputField = document.getElementById('chat-input');
-button = document.getElementById('enter-btn');
 
 //function renderWaiting(container){
 //    const dots = document.createElement('div')
@@ -129,8 +167,12 @@ button = document.getElementById('enter-btn');
 //}
 
 function handleInput(){
+    const csrfToken = getCookie('csrftoken');
+    console.log('CSRF Token:', csrfToken);
+
     inputField = document.getElementById('chat-input');
     const text = inputField.value;
+    // const history = storage.
     console.log('text:', text)
     if (inputField.value.trim()!==''){
         const message = new Message()
@@ -146,6 +188,7 @@ function handleInput(){
                 'Content-Type': 'application/json',
                 'X-CSRFToken': getCookie('csrftoken')
             },
+            credentials: 'include',
             body: JSON.stringify(
                 {message: text}
             )
@@ -155,16 +198,44 @@ function handleInput(){
             return data;
         })
         .then(data => {
-            const text = data['response']['question_on_english']
+            console.log('JSON RESPONSE DATA:', data)
+
+            const response = data['response']
+
+            if (typeof response === "object" && response !== null){
+                console.log('THIS IS {}')
+            }
+            else{
+                server_message.setServerError('Произошла ошибка:(<br>Обновите страницу и напишите ответ снова...')
+                server_message.msg_block.style.backgroundColor = '#c72d1b'
+                server_message.msg_block.classList.add('error')
+                console.log('THIS IS NOT {}:', typeof(response))
+            }
+
+            const text = response['question_on_english']
 //            server_message.setText(text).serverResponse(data['response']).render()
-            server_message.setServerMessage(text,data['response']).render()
+            console.log('feedback: ', response)
+            message.serverResponseForUser(response)
+            console.log('feedback is done')
+            server_message.setServerMessage(text,response).render()
+
+        })
+        .then( () =>{
+            const chat_value = document.getElementById('chat').innerHTML;
+            storage.save(chat_value)
+
+            console.log('STORAGE:', storage.history)
+            console.log('LOCAL STORAGE:', JSON.parse(localStorage.getItem('searchHistory')))
         })
         inputField.focus()
+
     }
     else{
         console.log('Пустой ввод')
     }
 }
+
+button = document.getElementById('enter-btn');
 
 button.addEventListener('click', function(event){
     handleInput()
@@ -175,5 +246,39 @@ inputField.addEventListener('keydown', function(event){
         event.preventDefault();
         handleInput()
     }
-
 })
+
+close_left_bar = document.getElementById('close-btn')
+
+close_left_bar.addEventListener('click',closeLeftBar)
+
+function closeLeftBar(){
+    left_bar = document.getElementById('left-side')
+    left_bar.classList.toggle('open')
+}
+
+class LocalStorage{
+    constructor(){
+        this.history = null
+    }
+
+    load(){
+        const storage = JSON.parse(localStorage.getItem('searchHistory'))
+        // console.log('load successfull', storage)
+        this.history = storage
+
+        return storage
+    }
+
+    save(data){
+        localStorage.setItem('searchHistory', JSON.stringify(data));
+        // console.log('save successfull', data)
+        this.load()
+    }
+}
+
+const storage = new LocalStorage();
+storage.load()
+// console.log('STORAGE AFTER RELOAD:', storage)
+const chat = document.getElementById('chat');
+chat.innerHTML = storage.history

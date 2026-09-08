@@ -2,12 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SpeechSwap</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'AiDialog/css/style.css' %}" >
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="left-side">
+    <form style="display: none;">
+        {% csrf_token %}
+    </form>
+    <div class="left-side" id="left-side">
+        <button class="close" id="close-btn">
+            <i class="fa-solid fa-bars" style="font-size: 24px;"></i>
+        </button>
         <div class="left-bar">
         </div>
     </div>
@@ -17,7 +26,10 @@
             </div>
             <div class="input">
                 <textarea id="chat-input"></textarea>
-                <button id="enter-btn">↑</button>
+                <button id="enter-btn">
+
+                    <i class="fa-solid fa-arrow-up"></i>
+                </button>
             </div>
         </div>
     </div>
