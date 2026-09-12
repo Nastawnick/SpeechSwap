@@ -248,6 +248,23 @@ inputField.addEventListener('keydown', function(event){
     }
 })
 
+function autoResize(){
+    const input = document.getElementById('chat-input')
+    const input_wrapper = document.querySelector('.input')
+    input.style.height = 'auto';
+    const maxHeight = parseInt(getComputedStyle(input_wrapper).maxHeight)
+    const paddings = 2*parseInt(getComputedStyle(input).padding)
+    console.log(paddings)
+    const newHeight = Math.min(input.scrollHeight-paddings, maxHeight-paddings);
+    
+    input.style.height = newHeight + 'px';
+
+    input_wrapper.style.minHeight = Math.min(newHeight + 16, maxHeight) + 'px';
+}
+
+const input = document.getElementById('chat-input')
+input.addEventListener('input',autoResize)
+
 close_left_bar = document.getElementById('close-btn')
 
 close_left_bar.addEventListener('click',closeLeftBar)

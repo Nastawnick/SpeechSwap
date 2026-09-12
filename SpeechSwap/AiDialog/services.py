@@ -78,3 +78,4 @@ def extract_json(text):
             print(f"Ошибка парсинга JSON: {e}")
             return None
     return None
+

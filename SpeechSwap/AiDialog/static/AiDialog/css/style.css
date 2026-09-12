@@ -60,9 +60,12 @@ body{
     display:flex;
     width: 100%;
     margin-top: 20px;
+    max-height: 140px;
+    height: auto;
     background: #ffffff;
     border-radius: 20px;
     box-sizing: border-box;
+    overflow: hidden;
    /* background: blue;*/
     border: 1px solid #e0e4e8;
     align-items: center;      /* Чтобы textarea и кнопка были на одной линии снизу */
@@ -107,19 +110,29 @@ body{
 
 .input textarea{
     width: 100%;
+    min-height: 60px;
     padding: 12px;
     border-radius: 20px;
     border: none;
-    background: #f5f7fa;
+    background: transparent;
     color: #1e1e2a;
     resize: none;
     font-size: 16px;
-    min-height: 60px;
-    max-height: 120px;
-    overflow-y: auto;
-    border-radius: 20px;
     outline: none;
     overflow-y: auto;           
+}
+
+#enter-btn {
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #4384b0;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 @media (max-height: 768px){
@@ -128,7 +141,7 @@ body{
     }
 
     .chat{
-        height: 90%;
+        flex:1
     }
 
     .chat-block{
@@ -137,11 +150,15 @@ body{
 
     .input textarea{
         font-size: 16px;
-        min-height: 40px;
+        min-height: 20px;
+        flex:1;
+        min-width:0
     }
 
     .input{
-        margin-bottom: 20px;
+        width: calc(100% - 20px);
+        margin: 0px auto 20px;
+        padding: 0px 10px 0px;
     }
     
     .left-side{
@@ -155,6 +172,15 @@ body{
     .msg-block{
         max-width: 70%
     }
+
+    .right-side{
+        background: #ffffff;
+    }
+
+    #enter-btn{
+        width: 40px;
+        height: 40px;
+    }
 }
 
 /* details summary {
@@ -164,18 +190,6 @@ body{
     align-items: center;
     gap: 8px;
 } */
-
-#enter-btn {
-    width: 50px;
-    height: 50px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: #4384b0;
-    color: white;
-    font-size: 24px;
-    cursor: pointer;
-}
 
 p{
     margin: 0
@@ -244,7 +258,7 @@ p{
 
 
 ::-webkit-scrollbar-track {
-    background: #aaaaaa;
+    background: transparent;
     border-radius: 10px;
 }
 
