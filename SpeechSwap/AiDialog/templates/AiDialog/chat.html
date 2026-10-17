@@ -13,25 +13,29 @@
     <form style="display: none;">
         {% csrf_token %}
     </form>
-    <div class="left-side" id="left-side">
-        <button class="close" id="close-btn">
-            <i class="fa-solid fa-bars" style="font-size: 24px;"></i>
-        </button>
-        <div class="left-bar">
-        </div>
-    </div>
-    <div class="right-side">
-        <div class="chat-block">
-            <div class="chat" id="chat">
+    <div id="main-container">
+        <div id="top">
+            <div id="navigator-bar">
+                <button>back</button>
+                <button>forward</button>
             </div>
-            <div class="input">
-                <textarea id="chat-input"></textarea>
-                <button id="enter-btn">
+            <div class="base-container" id="request-container">
+                <a id="request-text">Lorem ipsum dolor sit amet consectetur adipisicing 
+                    elit. Provident labore architecto consectetur 
+                    mollitia facere sed distinctio non. 
+                    Laboriosam tenetur harum nesciunt, 
+                    quis quam incidunt, quas ratione ea natus, 
+                    placeat quasi.</a>
+            </div>
+        </div>
+        <div id="down">
+            <div class="base-container" id="user-answer-container">
+                <!-- <textarea class="base-container" id="user-answer"></textarea> -->
+            </div>
+            <button class="btn" id="check-btn">ПРОВЕРИТЬ</button>
+        </div>
 
-                    <i class="fa-solid fa-arrow-up"></i>
-                </button>
-            </div>
-        </div>
+
     </div>
 </body>
 <script src="{% static 'AiDialog/js/chat.js'%}"></script>

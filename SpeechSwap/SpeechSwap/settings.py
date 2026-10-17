@@ -35,7 +35,9 @@ ALLOWED_HOSTS = [
     'localhost',
     'myspeechswap.plaintunnel.com',
     '.plaintunnel.com',
-    '.cloudpub.ru'
+    '.cloudpub.ru',
+    '192.168.0.100',
+    '192.168.0.103'
 ]
 
 
