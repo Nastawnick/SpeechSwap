@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{% static 'css/common_statistics.css' %}">
+</head>
+<body>
+    <div class="header">
+        <a class="nav-btn" href="{% url 'chat' %}">Чат</a>
+        <a class="nav-btn" href="{% url 'statistics_page' %}">Статистика</a>
+    </div>
+    <div>
+        <h1>Статистика пользователя <span class="username" id="username">…</span>:</h1>
+    </div>
+
+    <main class="statistics-layout">
+        <aside class="history-column">
+            <h2>История сообщений</h2>
+            <div class="history-list" id="history-list">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Сообщение</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body"></tbody>
+                </table>
+            </div>
+        </aside>
+
+        <section class="statistics-content" aria-label="Графики статистики">
+            <div class="row length-row">
+                <div class="box"><canvas id="lengthLineChart"></canvas></div>
+            </div>
+
+            <div class="row charts-row">
+                <div class="box"><canvas id="correctnessChart"></canvas></div>
+                <div class="box"><canvas id="summaryChart"></canvas></div>
+                <div class="box"><canvas id="topicsChart"></canvas></div>
+                <div class="box"><canvas id="mistakesChart"></canvas></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="panel-backdrop"></div>
+
+    <div class="side-panel" id="right-side-panel">
+
+    </div>
+    <script src="{% static 'js/statistics.js' %}"></script>
+</body>
+</html>

@@ -19,5 +19,6 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('dialog/', include('AiDialog.urls'))
+    path('', include('AiDialog.urls')),
+    path('charts/', include('DiagramConstruction.urls')),
 ]

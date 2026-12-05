@@ -1,36 +1,35 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SpeechSwap</title>
-    {% load static %}
     <link rel="stylesheet" href="{% static 'AiDialog/css/style.css' %}" >
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet"> -->
 </head>
 <body>
-    <form style="display: none;">
+    <!-- <form style="display: none;">
         {% csrf_token %}
-    </form>
+    </form> -->
+    <div class="header">
+        <a class="nav-btn" href="{% url 'chat' %}">Чат</a>
+        <a class="nav-btn" href="{% url 'statistics_page' %}">Статистика</a>
+    </div>
     <div id="main-container">
         <div id="top">
             <div id="navigator-bar">
-                <button>back</button>
-                <button>forward</button>
+                <button id="prev-btn">back</button>
+                <button id="next-btn">forward</button>
             </div>
             <div class="base-container" id="request-container">
-                <a id="request-text">Lorem ipsum dolor sit amet consectetur adipisicing 
-                    elit. Provident labore architecto consectetur 
-                    mollitia facere sed distinctio non. 
-                    Laboriosam tenetur harum nesciunt, 
-                    quis quam incidunt, quas ratione ea natus, 
-                    placeat quasi.</a>
+                <a id="request-text">Lorem ipsum dolor sit</a>
             </div>
         </div>
         <div id="down">
             <div class="base-container" id="user-answer-container">
-                <!-- <textarea class="base-container" id="user-answer"></textarea> -->
+                <textarea class="base-container" id="user-answer"></textarea>
             </div>
             <button class="btn" id="check-btn">ПРОВЕРИТЬ</button>
         </div>
@@ -38,5 +37,5 @@
 
     </div>
 </body>
-<script src="{% static 'AiDialog/js/chat.js'%}"></script>
+<script type="module" src="{% static 'AiDialog/js/chat.js'%}"></script>
 </html>
