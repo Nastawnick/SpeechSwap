@@ -25,10 +25,10 @@ OPEN_ROUTER_KEY = os.getenv('OPEN_ROUTER_KEY')
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ggxhwpxd69570#758e9p^xd6gm*jvl#**7afobv)$ij$8^6d59'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG') == 'True'
 
 ALLOWED_HOSTS = [
     '127.0.0.1',
@@ -94,11 +94,11 @@ DATABASES = {
     # }
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'neondb',               
-        'USER': 'neondb_owner',
-        'PASSWORD': 'npg_yBoXWkS08VIp', 
-        'HOST': 'ep-blue-snow-bes7h588-pooler.c-9.us-east-2.aws.neon.tech',
-        'PORT': '5432',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
         'OPTIONS': {
             'sslmode': 'require',
             'connect_timeout': 10,

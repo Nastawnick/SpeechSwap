@@ -20,11 +20,19 @@
     <div id="main-container">
         <div id="top">
             <div id="navigator-bar">
-                <button id="prev-btn">back</button>
-                <button id="next-btn">forward</button>
+                <button id="prev-btn" type="button" aria-label="Предыдущее занятие">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                </button>
+                <button id="next-btn" type="button" aria-label="Следующее занятие">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </button>
             </div>
             <div class="base-container" id="request-container">
-                <a id="request-text">Lorem ipsum dolor sit</a>
+                <a id="request-text">Добрый день! Как ваши дела?</a>
             </div>
         </div>
         <div id="down">

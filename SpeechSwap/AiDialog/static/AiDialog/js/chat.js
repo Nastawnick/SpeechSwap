@@ -9,24 +9,39 @@ const taskFromServer = document.getElementById('request-text');
 const api = new ChatAPI('/message');
 const chat = new ChatRender(checkButton, textArea, taskFromServer, 0);
 
-const inputField = document.getElementById('user-answer');
+
 const chatManager = new ChatManager(api, chat);
 
 const firstMessage = new UserMessage('');
-
 
 // chatManager.send(firstMessage) 
 //Это неправильно - заглушка, нужно сделать так, 
 //чтобы при загрузке страницы сразу же отправлялся 
 // запрос на сервер и получался первый вопрос. Но пока что так.
 
-inputField.addEventListener('keydown', function(event){
-    if (event.key=='Enter'){
-        if (inputField.value.trim() === '') return;
-        const userAnswer = new UserMessage(inputField.value);
-        chatManager.send(userAnswer)
+const inputField = document.getElementById('user-answer');
+
+inputField.addEventListener('keyup', (event) => {
+    if (event.key === 'Enter'){
+        sendAnswerToServer()
+        event.preventDefault()
     }
 })
+
+checkButton.addEventListener('click', sendAnswerToServer);
+
+function sendAnswerToServer(){
+    if (inputField.value.trim() === '') {
+        inputField.classList.add('is-invalid');
+        inputField.setAttribute('aria-invalid', 'true');
+        inputField.focus();
+        return;
+    }
+    inputField.classList.remove('is-invalid');
+    inputField.removeAttribute('aria-invalid');
+    const userAnswer = new UserMessage(inputField.value);
+    chatManager.send(userAnswer)
+}
 
 const nextButton = document.getElementById('next-btn')
 nextButton.addEventListener('click', () => chatManager.next_page()) //?

@@ -4,27 +4,58 @@ fetch('/charts/api/statistics/', { credentials: 'include' })
         return response.json();
     })
     .then(data => {
-        document.getElementById('username').textContent = data.username;
+        const username = document.getElementById('username');
+        if (username) username.textContent = data.username;
 
         const replies = (data.task_from_servers).map(task => task.user_answers).filter(Boolean);
+        const completedTasksPerDay = new Map();
+        for (const task of data.task_from_servers) {
+            if (!task.user_answers) continue;
+
+            const taskDate = new Date(task.message_date);
+            if (Number.isNaN(taskDate.getTime())) {
+                throw new Error('Получена некорректная дата занятия');
+            }
+
+            const day = new Date(
+                taskDate.getFullYear(),
+                taskDate.getMonth(),
+                taskDate.getDate()
+            ).getTime();
+            completedTasksPerDay.set(day, (completedTasksPerDay.get(day) || 0) + 1);
+        }
+
         console.log('replies: ', replies);
         const correct   = replies.filter(replie => replie.correct).length;//?
         const incorrect = replies.length - correct;
         const topicCounts = new Map();
-        const mistakeCounts = new Map();
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const last30Days = Array.from({ length: 30 }, (_, i) => {
+            const day = new Date(today);
+            day.setDate(today.getDate() - 29 + i);
+            return day.getTime();
+        });
 
         for (const task of data.task_from_servers) {
             for (const theme of task.themes) {
                 topicCounts.set(theme.title, (topicCounts.get(theme.title) || 0) + 1);
             }
         }
-
-        for (const reply of replies) {
-            for (const userMistake of reply.mistakes) {
-                const title = userMistake.mistake.title;
-                mistakeCounts.set(title, (mistakeCounts.get(title) || 0) + 1);
+        const topicTitles = [...topicCounts.keys()];
+        const topicValues = [...topicCounts.values()];
+        console.log(topicTitles, topicValues);
+        const maxTopicCount = Math.max(0, ...topicValues);
+        const minTopicCount = topicValues.length ? Math.min(...topicValues) : 0;
+        const topicColors = topicValues.map(count => {
+            if (count === maxTopicCount){
+                return '#4caf50';
             }
-        }
+            if (count === minTopicCount){
+                return '#f44336';
+            }
+            return '#4a90e2';
+        });
 
         const historyTableBody = document.getElementById('history-table-body');
         for (const server_message of data.task_from_servers) {
@@ -53,23 +84,42 @@ fetch('/charts/api/statistics/', { credentials: 'include' })
                 }]
             },
             options: {
-                plugins: { title: { display: true, text: 'Правильность ответов' } }
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                }
             }
         });
 
-        new Chart(document.getElementById('summaryChart'), {
-            type: 'bar',
+        new Chart(document.getElementById('tasksPerDayChart'), {
+            type: 'line',
             data: {
-                labels: ['Всего', 'Правильных', 'Неправильных'],
+                labels: last30Days.map(day => new Date(day).toLocaleDateString()),
                 datasets: [{
-                    label: 'Количество',
-                    data: [replies.length, correct, incorrect],
-                    backgroundColor: ['#4a90e2', '#4caf50', '#f44336'],
+                    label: 'Количество занятий',
+                    data: last30Days.map(day => completedTasksPerDay.get(day) || 0),
+                    borderColor: '#4a90e2',
+                    backgroundColor: 'rgba(74, 144, 226, 0.2)',
+                    pointRadius: 6,
                 }]
             },
+            legend:{
+                onClick:() => {}
+            },
             options: {
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
-                plugins: { legend: { display: false }, title: { display: true, text: 'Правильность ответов в виде "bar"' } }
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 },
+                    },
+                    x: {
+                        title: { display: true, text: 'День' }
+                    }
+                },
+                plugins: {
+                    title: { display: true, text: 'Количество занятий по дням' }
+                }
             }
         });
 
@@ -94,22 +144,15 @@ fetch('/charts/api/statistics/', { credentials: 'include' })
             },
             options: {
                 maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: { display: true, text: 'Длина ответа' }
-                    },
-                    x: {
-                        title: { display: true, text: 'Сообщения' }
-                    }
-                },
                 plugins: {
-                    title: { display: true, text: 'Длина ответов пользователя' },
+                    legend:{
+                        onClick:() => {}
+                    },
                     tooltip: {
                         callbacks: {
                             afterLabel: (ctx) => {
-                                const r = replies[ctx.dataIndex];
-                                return r.correct ? 'Правильно' : 'Неправильно';
+                                const replie = replies[ctx.dataIndex];
+                                return replie.correct ? 'Правильно' : 'Неправильно';
                             }
                         }
                     }
@@ -120,37 +163,18 @@ fetch('/charts/api/statistics/', { credentials: 'include' })
         new Chart(document.getElementById('topicsChart'), {
             type: 'bar',
             data: {
-                labels: [...topicCounts.keys()],
+                labels: topicTitles,
                 datasets: [{
                     label: 'Количество заданий',
-                    data: [...topicCounts.values()],
-                    backgroundColor: '#4a90e2',
+                    data: topicValues,
+                    backgroundColor: topicColors,
                 }]
             },
             options: {
+                maintainAspectRatio: false,
                 scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
                 plugins: {
                     title: { display: true, text: 'Изученные темы' },
-                    legend: { display: false },
-                }
-            }
-        });
-
-        new Chart(document.getElementById('mistakesChart'), {
-            type: 'bar',
-            data: {
-                labels: [...mistakeCounts.keys()],
-                datasets: [{
-                    label: 'Количество ошибок',
-                    data: [...mistakeCounts.values()],
-                    backgroundColor: '#f44336',
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
-                plugins: {
-                    title: { display: true, text: 'Допущенные ошибки' },
                     legend: { display: false },
                 }
             }

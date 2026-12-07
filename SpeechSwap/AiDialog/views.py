@@ -63,10 +63,7 @@ def message(request):
         if llm_answer == None:
             print(f'Неудачная попытка генерации ответа номер {i}')
         else:
-            return JsonResponse({
-                'response':llm_answer,
-                # 'status': 'success'
-            })
+            break
 
     # history = llm_chat.messages
     # # передавать не только ответ, но и всю историю

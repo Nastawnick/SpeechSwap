@@ -1,15 +1,29 @@
+html,
+body {
+    height: 100%;
+}
+
 body {
     font-family: sans-serif;
-    max-width: 1200px;
-    margin: 40px auto;
-    padding: 0 16px;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: 56px minmax(0, 1fr);
+    gap: 12px;
+    margin: 0;
+    padding: 12px 16px;
+    overflow: hidden;
 }
 
 .header {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 20px;
     align-items: center;
-    margin-bottom: 24px;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
 .header h1 { margin: 0; }
@@ -24,32 +38,43 @@ body {
 
 .statistics-layout {
     display: grid;
-    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 2fr);
-    align-items: start;
+    grid-template-columns: minmax(280px, 2.5fr) minmax(0, 4fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
     gap: 24px;
-    margin: 24px 0;
+    min-height: 0;
+    margin: 0;
 }
 
 .history-column {
-    position: sticky;
-    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     min-width: 0;
-}
-
-.history-column h2 {
-    margin: 0 0 12px;
+    min-height: 0;
 }
 
 .statistics-content {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
     min-width: 0;
+    min-height: 0;
+    margin-right: 20px;
 }
 
 .statistics-content .row {
-    margin: 0 0 16px;
+    min-height: 0;
+    margin: 0;
 }
 
 .charts-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.topics-chart-box {
+    grid-column: 1 / -1;
 }
 
 .length-row {
@@ -57,22 +82,29 @@ body {
 }
 
 .box {
+    position: relative;
+    box-sizing: border-box;
     min-width: 0;
+    min-height: 0;
     background-color: #f9f9f9;
     border: 1px solid #ddd;
     border-radius: 4px; 
-    padding: 16px;
+    padding: 12px;
 }
 
 .history-list {
-    height: calc(100vh - 220px);
-    min-height: 280px;
-    max-height: 720px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     border: 1px solid #ddd;
     border-radius: 4px;
     padding: 8px;
     box-sizing: border-box;
+}
+
+.title{
+    text-align:center;
+    margin: 0;
 }
 
 #history-table {
@@ -145,41 +177,76 @@ body {
 }
 
 .nav-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
     border: 1px solid #ccc;
     border-radius: 5px;
-    width:200px;
-    text-align:center;
+    width: 200px;
+    height: 40px;
     padding: 8px 16px;
     text-decoration: none;
     color: #333;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: center;
+    font-weight: 600;
 }
+
 
 .nav-btn:hover{
     background-color: #e0e0e0;
 }
 
-.header{
-    display: flex;
-    justify-content: center;
-    gap:20px;
-    align-items: center;
-    padding: 10px 20px 10px 20px;
-    height: 10%;
-}
+@media (min-width: 901px) {
+    .header {
+        justify-content: flex-end;
+        padding-right: 84px;
+    }
 
-.length-row .box {
-    height: 360px;
-}
+    .nav-btn {
+        width: auto;
+        min-width: 130px;
+        height: 42px;
+        border-color: #d5dbe2;
+        border-radius: 8px;
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
 
-.charts-row .box {
-    height: 260px;
+    .nav-btn:hover {
+        border-color: #4384b0;
+        background-color: #4384b0;
+        color: #fff;
+    }
 }
 
 .error { color: #c00; }
 
 @media (max-width: 900px) {
+    html,
+    body {
+        height: auto;
+    }
+
+    body {
+        display: block;
+        min-height: 100vh;
+        overflow: auto;
+        padding: 16px;
+    }
+
+    .header {
+        min-height: 56px;
+        margin-bottom: 16px;
+    }
+
     .statistics-layout {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        gap: 16px;
+        height: auto;
     }
 
     .history-column {
@@ -188,8 +255,28 @@ body {
 
     .history-list {
         height: 360px;
-        min-height: 0;
+        flex: none;
         max-height: 50vh;
+    }
+
+    .statistics-content {
+        display: block;
+    }
+
+    .statistics-content .row {
+        margin-bottom: 16px;
+    }
+
+    .charts-row {
+        grid-template-rows: none;
+    }
+
+    .length-row .box {
+        height: 360px;
+    }
+
+    .charts-row .box {
+        height: 260px;
     }
 }
 
