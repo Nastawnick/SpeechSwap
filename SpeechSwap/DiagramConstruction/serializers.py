@@ -5,7 +5,7 @@ from .models import TaskFromServer, UserAnswer, UserMistake, Mistake, Theme
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['username', 'password']
+        fields = ['id', 'username']
 
 class ThemeSerializer(serializers.ModelSerializer):
     class Meta:
@@ -37,7 +37,14 @@ class UserAnswerSerializer(serializers.ModelSerializer):
 
 class TaskFromServerSerializer(serializers.ModelSerializer):
     themes = ThemeSerializer(many=True, read_only=True)
-    user_answers = UserAnswerSerializer(read_only=True)
+    user_answers = serializers.SerializerMethodField()
+
+    def get_user_answers(self, task: TaskFromServer):
+        try:
+            answer = task.user_answers
+        except UserAnswer.DoesNotExist:
+            return []
+        return [UserAnswerSerializer(answer, context=self.context).data]
 
     class Meta:
         model = TaskFromServer

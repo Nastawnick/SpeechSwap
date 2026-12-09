@@ -65,6 +65,12 @@ def message(request):
         else:
             break
 
+    if llm_answer == None:
+        return JsonResponse({
+            'response': llm_answer,
+            'status': 'failed'
+        })
+
     # history = llm_chat.messages
     # # передавать не только ответ, но и всю историю
 
@@ -105,7 +111,7 @@ def message(request):
 
     return JsonResponse({
         'response':llm_answer,
-        # 'status': 'success'
+        'status': 'success'
     })
 
 # Подправить промпт для того, чтобы модель выдавала более широкие и честные советы по исправлению и не задавала новых вопросов при ошибке пользователя

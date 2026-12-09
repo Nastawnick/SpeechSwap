@@ -68,12 +68,21 @@ export class Page{
 export class ChatRender{
     constructor(check_btn, textarea, task, position){
         this.check_btn = check_btn
+        this.check_button_label = check_btn.querySelector('span')
+        this.default_check_button_label = this.check_button_label.textContent
         this.textarea = textarea
         this.task = task
         this.pageSet = [new Page(this.task.textContent,'')]
         this.position = position
         this.annotation //?
         console.log('НАБОР: ', this.pageSet)
+    }
+
+    setLoading(isLoading){
+        this.check_btn.disabled = isLoading
+        this.check_btn.classList.toggle('is-loading', isLoading)
+        this.check_btn.setAttribute('aria-busy', isLoading)
+        this.check_button_label.textContent = isLoading ? 'Ожидаем ответ...' : this.default_check_button_label
     }
 
     #addPage(server_text, status){
@@ -146,6 +155,7 @@ export class ChatRender{
 
 export class ChatManager{
     #history = []
+    #isSending = false
 
     constructor(api, chat){
         this.api = api
@@ -157,22 +167,48 @@ export class ChatManager{
     }
 
     async send(user_message){
-        this.#history.push(user_message)
-        const server_response = await this.api.send(user_message) //?
-        this.#history.push(server_response)
-        console.log('server_response.response: ',server_response.response)
+        if (this.#isSending){
+            return false
+        }
 
-        if (server_response.response.is_correct === true){
-            console.log('true')
-            this.chat.success(server_response.response)
+        this.#isSending = true
+        this.chat.setLoading(true)
+
+        try{
+            this.#history.push(user_message)
+            const server_response = await this.api.send(user_message)
+            this.#history.push(server_response)
+
+            const response = server_response.response
+            if (!response || typeof response !== 'object'){
+                throw new Error('Сервер вернул ответ в неожиданном формате')
+            }
+
+            const requestContainer = this.chat.task.parentElement;
+
+            if (requestContainer.classList.contains('is-loading')) {
+                this.chat.task.textContent = response.task_on_russian;
+                requestContainer.classList.remove('is-loading');
+            }
+
+            if (response.is_correct === true){
+                this.chat.success(response)
+            }
+            else if (response.is_correct === false){
+                this.chat.fail(response)
+            }
+            else if (response.is_correct === null){
+                this.chat.restart(response)
+            }
+            else{
+                throw new Error('В ответе сервера отсутствует результат проверки')
+            }
+
+            return true
         }
-        if (server_response.response.is_correct === false){
-            console.log('false')
-            this.chat.fail(server_response.response)
-        }
-        if (server_response.response.is_correct === null){
-            console.log('null')
-            this.chat.restart(server_response.response)
+        finally{
+            this.#isSending = false
+            this.chat.setLoading(false)
         }
     }
 
