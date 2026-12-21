@@ -1,6 +1,8 @@
 from rest_framework import serializers
-from AiDialog.models import User
+from django.contrib.auth import get_user_model
 from .models import TaskFromServer, UserAnswer, UserMistake, Mistake, Theme
+
+User = get_user_model()
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -33,18 +35,11 @@ class UserAnswerSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = UserAnswer
-        fields = ['message_text', 'message_length', 'correct', 'mistakes']
+        fields = ['message_text', 'message_length', 'message_date', 'correct', 'mistakes']
 
 class TaskFromServerSerializer(serializers.ModelSerializer):
     themes = ThemeSerializer(many=True, read_only=True)
-    user_answers = serializers.SerializerMethodField()
-
-    def get_user_answers(self, task: TaskFromServer):
-        try:
-            answer = task.user_answers
-        except UserAnswer.DoesNotExist:
-            return []
-        return [UserAnswerSerializer(answer, context=self.context).data]
+    user_answers = UserAnswerSerializer(many=True, read_only=True)
 
     class Meta:
         model = TaskFromServer

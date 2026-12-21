@@ -4,62 +4,63 @@ import sys
 
 from openai import OpenAI
 import json
-from .prompts import SYSTEM_PROMPT
+from .prompts import SYSTEM_PROMPT_GENERATION, SYSTEM_PROMPT_CHECK
 
 class LLMChat:
     def __init__(self, model='google/gemma-4-e4b',base_url="http://localhost:1234/v1",api_key="lm-studio"):
         self.model = model
-        self.system_prompt = SYSTEM_PROMPT
+        self.system_prompt_generation = SYSTEM_PROMPT_GENERATION
+        self.system_prompt_check = SYSTEM_PROMPT_CHECK
 
-        self.messages = [{'role': 'system', 'content': self.system_prompt}]
         self.client = OpenAI(
             base_url=base_url,
             api_key=api_key
         )
 
-    def get_response(self,message:str, temperature=0.7):
-        print(f'Текущая длина истории сообщений: {len(self.messages)}')
-        # for i in range(len(self.messages)):
-        #     print(f'Фрагмент сообщения {i}: {self.messages[i]['content']}\n')
-        last_message_role = self.messages[-1]['role']
-        if last_message_role != 'user':
-            self.set_messages(message, 'user')
+    def get_response(self,message:str, role:str = "user", temperature=0.7):
         try:
-            print(f'Отправка запроса к LLM с сообщением: {message}')
             response = self.client.chat.completions.create(
                 model=self.model,
-                messages=self.messages,
+                messages=[
+                    {'role': 'system', 'content': SYSTEM_PROMPT_CHECK},
+                    {'role': role, 'content': message}
+                ],
                 temperature=temperature,
             )
         except Exception as e:
-            print(f'Ошибка доступа к LLM: {e}')
+            print(f'Ошибка при генерации ответа: {e}')
             return None
 
         try:
             answer = response.choices[0].message.content
+            print(f'Ответ от модели сейчас на проверке: {answer}')
             json_answer = extract_json(answer)
-            the_phrase_for_translating = json_answer['task_on_russian']
-            self.set_messages(the_phrase_for_translating, 'assistant')
-            return json_answer
+            if self.check_response_format(json_answer):
+                return json_answer
+            else:
+                print(f'Неверный формат ответа: {json_answer}')
+                return None
         except Exception as e:
-            print(f'Ошибка чтения ответа: {e}\nОцени json_answer:{json_answer}')
+            print(f'Ошибка чтения ответа: {e}\nОтвет от модели: {answer}')
             return None
 
-
-    def set_messages(self, message, role, system_prompt=None):
-        self.messages.append({'role': role, 'content': message})
-        if len(self.messages) > 10:
-            self.messages = [self.messages[0]] + self.messages[2:]
-
-
-    # def update_history(self, new_history: list[dict]):
-    #     if (len(new_history) > 0):
-    #         if (self.system_prompt == new_history[0]):
-    #             self.messages = new_history
-    #             print('Старая история')
-    #         else:
-    #             self.messages = [{'role': 'system', 'content': self.system_prompt}] + new_history
-    #             print('Новая история')
+    def check_response_format(self, response):
+        if not isinstance(response, dict):
+            return False
+        if 'is_correct' in response:
+            return (
+                isinstance(response['is_correct'], bool)
+                and isinstance(response.get('feedback'), str)
+                and isinstance(response.get('error_ids'), list)
+            )
+        if 'theme_id' not in response or 'tasks' not in response:
+            return False
+        if not isinstance(response['tasks'], list):
+            return False
+        for task in response['tasks']:
+            if 'task_on_russian' not in task or 'answer_on_english' not in task:
+                return False
+        return True
 
 def extract_json(text):
     start = text.find('{')

@@ -4,29 +4,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Statistics</title>
+    <title>SpeechSwap — Статистика</title>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="{% static 'css/common_statistics.css' %}">
 </head>
-<body>
-    <div class="header">
-        {% if user.is_superuser %}
-            <label class="visually-hidden" for="user-select">Пользователь статистики</label>
-            <select class="user-select" id="user-select" aria-label="Пользователь статистики">
-                {% for statistics_user in available_users %}
-                    <option value="{{ statistics_user.pk }}" {% if statistics_user.pk == user.pk %}selected{% endif %}>
-                        {{ statistics_user.username }}
-                    </option>
-                {% endfor %}
-            </select>
-        {% endif %}
-        <a class="nav-btn" href="{% url 'chat' %}">Чат</a>
-        <a class="nav-btn is-active" href="{% url 'statistics_page' %}">Статистика</a>
-    </div>
+<body>  
+    <header class="header">
+        <a class="brand" href="{% url 'chat' %}">
+            <span class="brand-mark">S</span>
+            <span>SpeechSwap</span>
+        </a>
+        <div class="header-actions">
+            {% if user.is_superuser %}
+                <select class="user-select" id="user-select">
+                    {% for statistics_user in available_users %}
+                        <option value="{{ statistics_user.pk }}" {% if statistics_user.pk == user.pk %}selected{% endif %}>
+                            {{ statistics_user.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+            <nav class="main-nav">
+                <a class="nav-btn" href="{% url 'chat' %}">Чат</a>
+                <a class="nav-btn is-active" href="{% url 'statistics_page' %}">Статистика</a>
+            </nav>
+        </div>
+    </header>
 
     <main class="statistics-layout" data-statistics-url="{% url 'statistics' %}">
-        <div class="history-column">
+        <section class="history-column panel-card">
             <h2 class="title">История занятий</h2>
             <div class="history-list" id="history-list">
                 <table id="history-table">
@@ -39,9 +46,9 @@
                     <tbody id="history-table-body"></tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
-        <div class="statistics-content">
+        <section class="statistics-content">
             <h2 class="title">
                 Графики статистики
                 <span id="statistics-status" role="status" aria-live="polite"></span>
@@ -55,7 +62,7 @@
                 <div class="box"><canvas id="lengthLineChart"></canvas></div>
                 <div class="box topics-chart-box"><canvas id="topicsChart"></canvas></div>
             </div>
-        </div>
+        </section>
     </main>
 
     <div id="panel-backdrop"></div>
@@ -63,6 +70,6 @@
     <div class="side-panel" id="right-side-panel">
 
     </div>
-    <script src="{% static 'js/statistics.js' %}"></script>
+    <script type="module" src="{% static 'js/statistics.js' %}"></script>
 </body>
 </html>

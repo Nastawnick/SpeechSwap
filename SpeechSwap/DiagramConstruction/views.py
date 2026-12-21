@@ -13,7 +13,8 @@ from django.contrib.auth.decorators import login_required
 from .forms import UserRegistrationForm
 from django.shortcuts import redirect
 
-from AiDialog.models import User
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 
 def test(request):

@@ -100,7 +100,7 @@ DATABASES = {
         'HOST': os.getenv('DB_HOST'),
         'PORT': os.getenv('DB_PORT'),
         'OPTIONS': {
-            'sslmode': 'require',
+            'sslmode': 'disable',
             'connect_timeout': 10,
         },
         'CONN_MAX_AGE': 0,
@@ -127,7 +127,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-AUTH_USER_MODEL = 'AiDialog.User'
+# AUTH_USER_MODEL = 'AiDialog.User'
 
 
 # Internationalization
